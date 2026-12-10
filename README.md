@@ -35,7 +35,9 @@ Universiti Putra Malaysia (UPM).
   in a Listen note) and **Gemini Quiz** (a quiz made from your Listen notes).
 - Motion-sensor drop-out detection, and the screen stays on while the glove is connected.
 
-Built-in signs: **A, B, Saya** (I / me), **Nama** (name), **Terima kasih** (thank you).
+Built-in signs: the letters **B** and **I**, **Saya** (I / me), **Nama** (name), **Terima kasih**
+(thank you), **Makan** (eat), **Sudah** (done), and the Islamic signs **Islam**,
+**Assalamualaikum**, **Alhamdulillah** and **Insya-Allah** (sign references: BIM Sign Bank).
 `Rest` means "no sign" and is never spoken.
 
 ## How it works
@@ -97,11 +99,17 @@ Implemented in `lib/ml/gesture_classifier.dart`:
 
 | Label | Malay | English |
 |---|---|---|
-| A | A | A |
 | B | B | B |
+| I | I | I |
 | Saya | Saya | I / Me (spoken: "Me") |
 | Nama | Nama | Name |
 | TerimaKasih | Terima kasih | Thank you |
+| Makan | Makan | Eat |
+| Islam | Islam | Islam |
+| Sudah | Sudah | Done |
+| Assalamualaikum | Assalamualaikum | Assalamualaikum |
+| Alhamdulillah | Alhamdulillah | Alhamdulillah |
+| InsyaAllah | Insya-Allah | Insya-Allah |
 | Rest | (silent) | (silent) |
 
 The mapping lives in one place, `kSignWords` in `lib/speech/sign_words.dart`; a label missing
@@ -403,11 +411,14 @@ has no room for a sixth tab). Code: `lib/learn/`.
     sign's average. A finger moves only ~350–420 counts from straight to bent on this glove, so a
     larger tolerance (300 was the first idea) made almost every finger "in place". The ring around
     the meter fills while 4 or 5 fingers are in place and closes when the glove accepts the sign; it
-    only guides. The averages (`kSignFingerTargets`) come from **all training rows** of each sign
-    (`tools/export_finger_targets.py`: 26,250 rows, 30–40 recordings a sign; rows with a 4095
-    reading would be left out, there were none). Most fingers vary less than 80 across recordings;
-    a few vary more (MakanTengahari's index 96, Nama's thumb 88), so those can flicker between in
-    place and not.
+    only guides. The averages (`kSignFingerTargets`) come from the training rows of each sign
+    (`tools/export_finger_targets.py`: only the 1.5 s of each recording the model looks at, because
+    newer recordings start with the hand on the lap: the held part of a still sign, the window
+    around the movement of a moving sign; 22–60 recordings a sign; rows with a 4095 reading would be
+    left out, there were none). Most fingers vary less than 80 across recordings; a few vary more
+    (Nama's thumb 91; I's index 113, because I is signed both as a looser and a tighter fist), so
+    those can flicker between in place and not. In Sudah, Assalamualaikum and Insya-Allah the fingers themselves change during
+    the movement, so their average is only a rough guide.
   - Right: strong vibration, the stars and the word pop up, the phone says the word, +5 XP a star.
     Time up: light vibration, the meter shakes. The hub's card is greyed out with "Connect the
     glove on Home first" until the glove is connected.
@@ -487,11 +498,66 @@ has no room for a sixth tab). Code: `lib/learn/`.
 
 - **Python ↔ Dart parity**: for one real window per sign, the Dart features match Python within
   1e-6 and the class probabilities within 1e-9 (`test/parity_test.dart`).
+- **Recognition speed** (December 2026): recordings the model never saw (5-fold, grouped by
+  recording) were replayed through the live rules above.
+  - **Before**: every training window of a still sign was the last 1.5 s of a sign already held,
+    and the recordings started with the hand already in place. So a still sign was only recognised
+    once it had been held for a whole window: 1.76 s after the hand formed it. A sign held for less
+    than about 1.8 s was never recognised (held 1.0 s: 0%).
+  - **The fix, in training only** (same 40 features, window and live rules):
+    - still signs also learn windows where the sign has only just arrived, after a resting hand;
+    - moving signs learn windows just after the movement and while the hand goes back down;
+    - signs are recorded starting with the hand on the lap, so the real rise into the sign is in
+      the training data.
+  - **After**: 45 recordings that start on the lap were all recognised, a median of 0.60 s after
+    the hand started moving (B 0.30 s, Saya 0.60 s). Terima kasih is recognised 0.20 s after its
+    main movement. Resting gave no stray words. Checked live on the glove afterwards: fast and
+    correct for every sign.
+  - **Signs changed**: Puasa, Solat and Zakat were removed (similar to other signs), and the letter
+    A (a fist, like Islam and Saya) was replaced by I.
+  - **Terima kasih, a second fix**: on the phone it was still the slowest sign and was sometimes
+    preceded by a wrong "B". Its 30 recordings were all from the first recording day, before the
+    thumb sensor's readings dropped (the same straight thumb now reads about 40–100 lower, see the
+    hardware note), and they started with the hand already at the chin. Terima kasih and B are the
+    same flat hand apart from the thumb. 30 new recordings start on the lap; in them the rise to
+    the chin was often a bigger movement than the sign itself (24 of 30), so for recordings that
+    start on the lap, training centres on the last movement (the palm turning up), not the
+    biggest. On the new recordings the model had not seen: recognised 67% → 100%, median 2.16 s →
+    1.36 s after the hand left the lap (this includes the rise and the pause at the chin), and no
+    false "Terima kasih" in any other test. Checked live on the glove: fast.
+  - **Four new signs** (Sudah, Assalamualaikum, Alhamdulillah, Insya-Allah; 30 recordings each,
+    starting on the lap, all from one session): on recordings the model had not seen, each was
+    recognised in 97–100% of tries, with no wrong word while making them (the 8-sign model had said
+    "Terima kasih" during 5 of 30 Alhamdulillah tries). Insya-Allah moves only the ring finger and
+    thumb, but the flick is still a clear enough movement for training to find it. The cost: to
+    the glove, a flat hand at the chin (Terima kasih) and over the mouth (Alhamdulillah) look the
+    same (same finger bends and roll; which way the fingers point is mostly the compass heading,
+    which is not used), so Terima kasih had to wait for its forward movement: 1.6 → 2.1 s after
+    the hand left the lap. Fix, in training only: moving signs also learn the window that ends at
+    the peak of their movement. Then Terima kasih 1.7 s, Sudah 1.6 → 0.95 s, Alhamdulillah 1.4 →
+    1.1 s, Makan tengahari 0.5 → 0.3 s; B from the lap about 0.1–0.2 s slower. Learning windows
+    that end 0.2 s before the peak made Terima kasih faster still, but B (started from the lap)
+    was then missed in 2 of 14 tries, so that was not used. Checked live on the glove: every sign
+    fast and correct.
+  - **Makan replaces Makan tengahari** (glove only; the avatar keeps its Makan tengahari clip).
+    Makan = fingertips bunched, tapped twice on the mouth; 30 recordings from the lap. The taps
+    are a clear movement, but learned as a still sign (the bunched hand at the mouth) it was
+    recognised just as often (100%) and sooner: 0.84 s after the hand left the lap, against
+    1.28 s as a moving sign, usually before the second tap ends. Without Makan tengahari (its end
+    pose was a flat upright hand, like B), wrong words in the back-to-back test fell from 56 to 17.
+  - **The letter I was slow live** although the replay said it was fine: its 22 recordings were
+    all from one sitting, and that day's I was a looser fist. 25 new recordings (a tighter fist,
+    the hand turned about 15° more) were recognised 0 times by the model before them; after
+    retraining with old and new, I as signed now is recognised 100%, 0.7 s after the hand left the
+    lap (the older style 91%), with B, Saya, Makan and Terima kasih unchanged. A sign recorded in
+    one sitting can pass every replay and still fail live: record on more than one day.
 - **BLE does not disturb the flex readings**: glove lying still, phone connected with
   notifications on vs not connected: largest average shift 1.0 ADC count, same jitter
   (2–4 counts), 25 rows/s kept (`firmware/check_flex_noise.py`).
 - Hardware note: the thumb flex sensor occasionally reads 4095 (5 of 170 recordings), which
-  suggests a loose contact.
+  suggests a loose contact. Since that day a straight thumb also reads about 40–100 lower for the
+  same position (bent thumbs barely changed), so a sign recorded only before it can stop matching:
+  re-record it (as done for B, Saya and Terima kasih).
 
 ## Smoothness
 
@@ -689,7 +755,11 @@ until the app closes. A summary still needs Gemini, so Summarise sends that note
 In the Python pipeline (separate repository): record → retrain → `python export.py`, which
 regenerates `lib/ml/signsuara_model.dart`, `test/parity_cases.json` and
 `lib/custom/reference_bank.dart`. Then add the sign's words to `kSignWords` and rebuild.
-`flutter test` fails until the words are added. No other code changes are needed: the app
+`flutter test` fails until the words are added. Record with the hand still on the lap until GO
+(the recorder starts 0.5 s before GO), so the rise into the sign is in the recordings: that is what
+makes it quick to recognise (see "Measurements"). This holds for moving signs too: for them the
+training looks for the last movement of a recording that starts on the lap, so the rise is not
+taken for the sign. No other code changes are needed: the app
 never hardcodes the labels, the number of classes or the window size.
 
 For Learn mode (both optional; the sign is recognised without them):
@@ -697,7 +767,7 @@ For Learn mode (both optional; the sign is recognised without them):
   where the id is the label in snake_case (`TerimaKasih` → `terima_kasih`; one letter `A` →
   `letter_a`), then `flutter clean` (see "Signer"). The clip also joins Teka Isyarat.
 - **Its finger guide** (the yellow lines in Sign Quest): `python tools/export_finger_targets.py`
-  prints the averages of all training rows per sign; paste its output over `kSignFingerTargets`
+  prints the finger averages per sign (the 1.5 s the model looks at); paste its output over `kSignFingerTargets`
   in `lib/learn/sign_targets.dart`. Without an entry the meter shows the fingers without a guide.
 
 ## Limitations and future work

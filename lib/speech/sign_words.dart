@@ -26,16 +26,17 @@ class SignWords {
 /// Label -> words. THE one place to add a word after training a new gesture (see README.md).
 /// Rest is not here: it is never announced, so never spoken.
 const kSignWords = <String, SignWords>{
-  'A': SignWords('A', 'A'),
   'B': SignWords('B', 'B'),
+  'I': SignWords('I', 'I'),
   'Saya': SignWords('Saya', 'I / Me', englishSpoken: 'Me'),
   'Nama': SignWords('Nama', 'Name'),
   'TerimaKasih': SignWords('Terima kasih', 'Thank you'),
-  'MakanTengahari': SignWords('Makan tengahari', 'Lunch'),
+  'Makan': SignWords('Makan', 'Eat'),
   'Islam': SignWords('Islam', 'Islam'),
-  'Solat': SignWords('Solat', 'Prayer'),
-  'Zakat': SignWords('Zakat', 'Zakat'),
-  'Puasa': SignWords('Puasa', 'Fasting'),
+  'Sudah': SignWords('Sudah', 'Done'),
+  'Assalamualaikum': SignWords('Assalamualaikum', 'Assalamualaikum'),
+  'Alhamdulillah': SignWords('Alhamdulillah', 'Alhamdulillah'),
+  'InsyaAllah': SignWords('Insya-Allah', 'Insya-Allah'),
 };
 
 /// Words for a label. A label missing from the map is shown and spoken as-is: never a crash.

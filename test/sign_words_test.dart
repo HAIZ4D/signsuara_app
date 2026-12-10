@@ -26,8 +26,8 @@ void main() {
 
   test('a label missing from the map falls back to its own text', () {
     for (final language in SpeechLanguage.values) {
-      expect(wordsFor('Makan').shown(language), 'Makan');
-      expect(wordsFor('Makan').spoken(language), 'Makan');
+      expect(wordsFor('NewSign').shown(language), 'NewSign');
+      expect(wordsFor('NewSign').spoken(language), 'NewSign');
     }
   });
 }

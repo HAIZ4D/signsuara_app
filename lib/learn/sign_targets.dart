@@ -5,27 +5,32 @@ import '../ml/signsuara_model.dart';
 import '../signer/sign_clips.dart';
 
 /// Where each finger should be for a sign: the average raw flex value (thumb, index, middle, ring,
-/// pinky; on this glove straight = HIGH, bent = LOW) of all its training rows. Made by
-/// `python tools/export_finger_targets.py` (signsuara_data_v2.csv, 2026-11-08): run it again after
-/// retraining and paste its output here. A sign without an entry shows the fingers without a guide.
+/// pinky; on this glove straight = HIGH, bent = LOW) of the training rows the model looks at (static
+/// signs: the held part; moving signs: 1.5 s around the movement). Made by
+/// `python tools/export_finger_targets.py` (signsuara_data_v2.csv, 2026-12-10, Makan + new I):
+/// run it again after retraining and paste its output here. A sign without an entry shows the
+/// fingers without a guide.
 const kSignFingerTargets = <String, List<double>>{
-  'A': [892, 580, 590, 550, 579], // 2250 rows, 30 recordings; spread 35, 37, 20, 22, 15
-  'B': [700, 933, 789, 720, 696], // 3000 rows, 40 recordings; spread 66, 14, 15, 6, 34
-  'Islam': [804, 735, 478, 482, 546], // 2250 rows, 30 recordings; spread 40, 48, 47, 33, 29
-  'MakanTengahari': [833, 853, 752, 656, 679], // 2250 rows, 30 recordings; spread 65, 96, 45, 69, 33
-  'Nama': [829, 941, 755, 634, 573], // 2250 rows, 30 recordings; spread 88, 6, 19, 22, 41
-  'Puasa': [804, 932, 772, 712, 733], // 3000 rows, 40 recordings; spread 16, 14, 8, 6, 8
-  'Saya': [833, 941, 616, 558, 570], // 2250 rows, 30 recordings; spread 51, 24, 44, 31, 37
-  'Solat': [808, 878, 777, 705, 725], // 2250 rows, 30 recordings; spread 22, 43, 22, 8, 19
-  'TerimaKasih': [906, 942, 817, 728, 705], // 2250 rows, 30 recordings; spread 29, 9, 8, 9, 9
-  'Zakat': [895, 890, 755, 679, 750], // 2250 rows, 30 recordings; spread 15, 14, 11, 9, 7
+  'Alhamdulillah': [829, 935, 772, 730, 726], // 1140 rows around the movement, 30 recordings; spread 33, 10, 11, 13, 15
+  'Assalamualaikum': [848, 655, 586, 528, 588], // 1140 rows around the movement, 30 recordings; spread 13, 162, 119, 110, 83
+  'B': [696, 914, 786, 721, 700], // 2052 held rows, 54 recordings; spread 58, 53, 15, 7, 31
+  'I': [630, 651, 676, 608, 687], // 1786 held rows, 47 recordings; spread 38, 113, 54, 53, 24
+  'InsyaAllah': [772, 915, 743, 564, 705], // 1140 rows around the movement, 30 recordings; spread 74, 9, 19, 130, 26
+  'Islam': [803, 733, 474, 478, 543], // 1140 held rows, 30 recordings; spread 44, 45, 31, 20, 20
+  'Makan': [900, 794, 737, 595, 736], // 1140 held rows, 30 recordings; spread 12, 29, 12, 13, 23
+  'Nama': [827, 941, 757, 634, 573], // 1140 rows around the movement, 30 recordings; spread 91, 6, 19, 21, 41
+  'Saya': [832, 936, 614, 541, 574], // 1786 held rows, 47 recordings; spread 40, 27, 44, 40, 34
+  'Sudah': [806, 707, 637, 557, 582], // 1140 rows around the movement, 30 recordings; spread 26, 213, 152, 115, 78
+  'TerimaKasih': [863, 944, 801, 737, 720], // 2280 rows around the movement, 60 recordings; spread 46, 10, 22, 12, 17
 };
 
 /// A finger is "in place" within this many ADC counts of its target. On this glove a finger moves
 /// only ~350–420 counts from straight to bent (lib/ui/finger_bend.dart); 300 (the first guess) made
 /// almost every finger "in place", even a resting hand for B. Most fingers vary less than 80 across
-/// the training recordings (see the spreads above); a few vary more (MakanTengahari's index 96,
-/// Nama's thumb 88), so those can flicker between in place and not.
+/// the training recordings (see the spreads above); a few vary more (Nama's thumb 91, I's index
+/// 113: I is signed both as a looser and a tighter fist), so those can flicker between in place and
+/// not. In Sudah, Assalamualaikum and InsyaAllah the fingers themselves change during the movement
+/// (spreads up to 213), so their target is the average of that change: a rough guide only.
 const kFingerTolerance = 80.0;
 
 /// Which fingers (thumb … pinky) are within [kFingerTolerance] of [target].

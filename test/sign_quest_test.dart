@@ -58,10 +58,11 @@ void main() {
   test('a model label finds its clip; Sign Quest asks the signs (not Rest) the avatar can show', () {
     expect(signClipFor('A'), 'letter_a');
     expect(signClipFor('TerimaKasih'), 'terima_kasih');
-    expect(signClipFor('MakanTengahari'), 'makan_tengahari');
+    expect(signClipFor('InsyaAllah'), 'insya_allah');
     expect(signClipFor('Saya'), 'saya');
-    final library = SignClipLibrary({'letter_a', 'saya', 'terima_kasih', 'makan_tengahari', 'rest', 'ya'});
-    expect(signQuestSigns(library), unorderedEquals(['A', 'Saya', 'TerimaKasih', 'MakanTengahari']));
+    // makan_tengahari: a clip the glove model no longer has a sign for → not asked.
+    final library = SignClipLibrary({'letter_i', 'saya', 'terima_kasih', 'sudah', 'makan_tengahari', 'rest', 'ya'});
+    expect(signQuestSigns(library), unorderedEquals(['I', 'Saya', 'TerimaKasih', 'Sudah']));
     expect(signQuestRound(const SignClipLibrary({'rest', 'ya'})), isNull);
   });
 
@@ -155,23 +156,25 @@ void main() {
 
   testWidgets('the finger meter counts fingers in place; a dead motion sensor stops the game', (tester) async {
     _phone(tester);
-    final (services, image) = await _services(tester, {'letter_a'});
+    final (services, image) = await _services(tester, {'letter_i'});
     await tester.pumpWidget(MaterialApp(
       theme: buildAppTheme(),
-      home: SignQuestScreen(services: services, signs: const ['A'], openClip: _clips(image, {'letter_a'})),
+      home: SignQuestScreen(services: services, signs: const ['I'], openClip: _clips(image, {'letter_i'})),
     ));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('HURUF A'), findsOneWidget);
+    expect(find.text('HURUF I'), findsOneWidget);
     expect(find.text('Waiting for the glove…'), findsOneWidget);
 
-    _row(services, 1, kSignFingerTargets['A']!);
+    final target = kSignFingerTargets['I']!;
+    _row(services, 1, target);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('5 of 5 in place'), findsOneWidget);
-    _row(services, 2, [864, 926, 786, 730, 764]); // a resting hand: only the thumb is like A's
+    final onlyThumb = [target[0], for (final v in target.skip(1)) v + 200]; // the other fingers far off
+    _row(services, 2, onlyThumb);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('1 of 5 in place'), findsOneWidget);
 
-    _row(services, 3, [864, 926, 786, 730, 764], deadSensor: true);
+    _row(services, 3, onlyThumb, deadSensor: true);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Motion sensor disconnected. Check the glove.'), findsOneWidget);
     expect(_button(tester), isNull, reason: "can't start while the glove can't recognise");
@@ -179,10 +182,10 @@ void main() {
 
   testWidgets('Learn hub: Sign Quest needs the glove; connected, it opens a round', (tester) async {
     _phone(tester);
-    final (services, image) = await _services(tester, {'saya', 'nama', 'letter_a', 'rest'});
+    final (services, image) = await _services(tester, {'saya', 'nama', 'letter_i', 'rest'});
     services.session.setStatus('Not connected', link: GloveLink.disconnected);
     await tester.pumpWidget(MaterialApp(
-        theme: buildAppTheme(), home: LearnScreen(services: services, openClip: _clips(image, {'saya', 'nama', 'letter_a'}))));
+        theme: buildAppTheme(), home: LearnScreen(services: services, openClip: _clips(image, {'saya', 'nama', 'letter_i'}))));
     await tester.pump(const Duration(milliseconds: 800));
     await tester.scrollUntilVisible(find.text('Sign Quest'), 200, scrollable: find.byType(Scrollable).first);
     await tester.pump(const Duration(milliseconds: 600)); // the header keeps drifting: no pumpAndSettle
