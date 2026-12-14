@@ -60,9 +60,9 @@ void main() {
     expect(signClipFor('TerimaKasih'), 'terima_kasih');
     expect(signClipFor('InsyaAllah'), 'insya_allah');
     expect(signClipFor('Saya'), 'saya');
-    // makan_tengahari: a clip the glove model no longer has a sign for → not asked.
-    final library = SignClipLibrary({'letter_i', 'saya', 'terima_kasih', 'sudah', 'makan_tengahari', 'rest', 'ya'});
-    expect(signQuestSigns(library), unorderedEquals(['I', 'Saya', 'TerimaKasih', 'Sudah']));
+    // makan_tengahari, letter_i: clips the glove model no longer has a sign for → not asked.
+    final library = SignClipLibrary({'apa', 'saya', 'terima_kasih', 'sudah', 'makan_tengahari', 'letter_i', 'rest', 'ya'});
+    expect(signQuestSigns(library), unorderedEquals(['Apa', 'Saya', 'TerimaKasih', 'Sudah']));
     expect(signQuestRound(const SignClipLibrary({'rest', 'ya'})), isNull);
   });
 
@@ -156,16 +156,16 @@ void main() {
 
   testWidgets('the finger meter counts fingers in place; a dead motion sensor stops the game', (tester) async {
     _phone(tester);
-    final (services, image) = await _services(tester, {'letter_i'});
+    final (services, image) = await _services(tester, {'saya'});
     await tester.pumpWidget(MaterialApp(
       theme: buildAppTheme(),
-      home: SignQuestScreen(services: services, signs: const ['I'], openClip: _clips(image, {'letter_i'})),
+      home: SignQuestScreen(services: services, signs: const ['Saya'], openClip: _clips(image, {'saya'})),
     ));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('HURUF I'), findsOneWidget);
+    expect(find.text('SAYA'), findsOneWidget);
     expect(find.text('Waiting for the glove…'), findsOneWidget);
 
-    final target = kSignFingerTargets['I']!;
+    final target = kSignFingerTargets['Saya']!;
     _row(services, 1, target);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('5 of 5 in place'), findsOneWidget);
@@ -182,10 +182,10 @@ void main() {
 
   testWidgets('Learn hub: Sign Quest needs the glove; connected, it opens a round', (tester) async {
     _phone(tester);
-    final (services, image) = await _services(tester, {'saya', 'nama', 'letter_i', 'rest'});
+    final (services, image) = await _services(tester, {'saya', 'nama', 'apa', 'rest'});
     services.session.setStatus('Not connected', link: GloveLink.disconnected);
     await tester.pumpWidget(MaterialApp(
-        theme: buildAppTheme(), home: LearnScreen(services: services, openClip: _clips(image, {'saya', 'nama', 'letter_i'}))));
+        theme: buildAppTheme(), home: LearnScreen(services: services, openClip: _clips(image, {'saya', 'nama', 'apa'}))));
     await tester.pump(const Duration(milliseconds: 800));
     await tester.scrollUntilVisible(find.text('Sign Quest'), 200, scrollable: find.byType(Scrollable).first);
     await tester.pump(const Duration(milliseconds: 600)); // the header keeps drifting: no pumpAndSettle

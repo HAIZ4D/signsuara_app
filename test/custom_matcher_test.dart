@@ -70,15 +70,15 @@ void main() {
     // Peaks computed by pandas acc.rolling(5, center=True).mean().idxmax() on the fixtures.
     expect(accPeak(_csv('test/fixtures/Nama.csv')), 38);
     expect(accPeak(_csv('test/fixtures/TerimaKasih.csv')), 23);
-    expect(accPeak(_csv('test/fixtures/B.csv')), 23);
+    expect(accPeak(_csv('test/fixtures/Makan.csv')), 55);
 
-    final b = _csv('test/fixtures/B.csv');
-    expect(trainingWindows(b, moving: false), [extractFeatures(b.sublist(b.length - kWindowSize))]);
+    final still = _csv('test/fixtures/Makan.csv');
+    expect(trainingWindows(still, moving: false), [extractFeatures(still.sublist(still.length - kWindowSize))]);
     expect(trainingWindows(nama.first, moving: true), hasLength(5));
   });
 
   test('bank windows are the same as the Dart windows (Python and Dart agree)', () {
-    for (final w in trainingWindows(_csv('test/fixtures/B.csv'), moving: false)) {
+    for (final w in trainingWindows(_csv('test/fixtures/Makan.csv'), moving: false)) {
       expect(kReferenceWindows.any((r) => _same(r, w)), isTrue);
     }
   });
@@ -95,7 +95,7 @@ void main() {
 
   test('the custom gesture is never announced during other signs or Rest', () {
     final g = _gesture(nama.sublist(1));
-    for (final (name, moving) in [('B', false), ('I', false), ('Rest', false), ('Saya', false), ('TerimaKasih', true)]) {
+    for (final (name, moving) in [('Makan', false), ('Apa', true), ('Suka', true), ('Rest', false), ('Saya', false), ('TerimaKasih', true)]) {
       final rows = _csv('test/fixtures/$name.csv');
       final m = _matcher([g], dropLabel: 'Nama', tested: rows, testedMoving: moving);
       expect(_announced(m, rows, g.label), isFalse, reason: name);

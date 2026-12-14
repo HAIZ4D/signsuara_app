@@ -65,7 +65,7 @@ void main() {
   });
 
   test("the glove's own signs among them; a quiz on just these signs", () {
-    expect(gloveSignsAmong(['saya', 'apa', 'terima_kasih']), ['Saya', 'TerimaKasih']);
+    expect(gloveSignsAmong(['saya', 'ya', 'apa', 'terima_kasih']), ['Apa', 'Saya', 'TerimaKasih'], reason: 'ya: no glove sign');
     final round = tekaIsyaratRound(SignClipLibrary(_clips), only: ['saya', 'nama'], random: Random(1))!;
     expect({for (final q in round) q.clipId}, {'saya', 'nama'});
     expect(round.every((q) => {for (final o in q.options) o.text}.length == 4), isTrue, reason: 'wrong answers from every clip');

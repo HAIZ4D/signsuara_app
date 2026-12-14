@@ -23,6 +23,7 @@ const kBimSigns = <BimSign>[
   // Greetings and questions
   BimSign('apa_khabar', malay: ['apa khabar'], english: ['how are you']),
   BimSign('buat_apa', malay: ['buat apa'], english: ['what are you doing', 'doing what']),
+  BimSign('selamat_jalan', malay: ['selamat jalan'], english: ['goodbye', 'good bye', 'bye']),
   // Common answers
   BimSign('ya', malay: ['ya'], english: ['yes']),
   BimSign('tidak', malay: ['tidak', 'tak'], english: ['no', 'not']),

@@ -35,9 +35,11 @@ Universiti Putra Malaysia (UPM).
   in a Listen note) and **Gemini Quiz** (a quiz made from your Listen notes).
 - Motion-sensor drop-out detection, and the screen stays on while the glove is connected.
 
-Built-in signs: the letters **B** and **I**, **Saya** (I / me), **Nama** (name), **Terima kasih**
-(thank you), **Makan** (eat), **Sudah** (done), and the Islamic signs **Islam**,
-**Assalamualaikum**, **Alhamdulillah** and **Insya-Allah** (sign references: BIM Sign Bank).
+Built-in signs (15): **Saya** (I / me), **Awak** (you), **Nama** (name), **Apa** (what),
+**Terima kasih** (thank you), **Sihat** (healthy), **Suka** (like), **Sudah** (done), **Makan**
+(eat), **Roti jala**, **Badminton**, and the Islamic signs **Islam**, **Assalamualaikum**,
+**Alhamdulillah** and **Insya-Allah** (sign references: mostly BIM Sign Bank; Saya and Awak follow a BIM
+teacher's lesson video; see "Results summary").
 `Rest` means "no sign" and is never spoken.
 
 ## How it works
@@ -99,9 +101,13 @@ Implemented in `lib/ml/gesture_classifier.dart`:
 
 | Label | Malay | English |
 |---|---|---|
-| B | B | B |
-| I | I | I |
 | Saya | Saya | I / Me (spoken: "Me") |
+| Awak | Awak | You |
+| Apa | Apa | What |
+| Sihat | Sihat | Healthy |
+| Suka | Suka | Like |
+| Badminton | Badminton | Badminton |
+| RotiJala | Roti jala | Roti jala |
 | Nama | Nama | Name |
 | TerimaKasih | Terima kasih | Thank you |
 | Makan | Makan | Eat |
@@ -253,8 +259,8 @@ The hearing person's words will be shown by a BIM signer avatar, next to the tex
   (`sign:letter_a`, …) start and end there with a relaxed hand, and `sign:spell_out` brings it back
   down; the app wraps each run of spelled words in spell_in … spell_out, so the hand does not drop
   between letters. The posing helpers (`tools/blender/sign_pose.py`) place a hand by its wrist
-  position and direction (the arm is worked out), can move a fingertip onto a touch point (SAYA:
-  the index on the chest), find the thumb for a handshape by a quick search, and key every frame
+  position and direction (the arm is worked out), can move a fingertip onto a touch point (the
+  first SAYA: the index on the chest), find the thumb for a handshape by a quick search, and key every frame
   in between (shortest turns, eased); moves between two signing poses are placed frame by frame so
   the elbow does not swing out (`track_frames()`: both arms at once, each with its own keys, and the
   handshape blending from one to the next, e.g. fingers opening while the hand moves). An action `face:<id>` on the face's shape keys gives a sign a
@@ -263,7 +269,7 @@ The hearing person's words will be shown by a BIM signer avatar, next to the tex
   a little wider and the lips pushed slightly forward, coming in as the hands rise and relaxing at
   the end); other signs keep a neutral face. The
   character's jacket sleeves are very wide (a radius of about 5.3 cm round an arm of about 2.4 cm):
-  they made the forearms look big, and the cuffs hid the hand whenever the wrist bent (SAYA pointing
+  they made the forearms look big, and the cuffs hid the hand whenever the wrist bent (the first SAYA pointing
   at the chest). So the forearm part of the sleeves is slimmed with a shape key (`slim_sleeves()`:
   about a quarter slimmer from just above the elbow, more towards the cuff, which ends at the wrist;
   jacket and shirt get the same factors, so the shirt never shows through the jacket, and both stay
@@ -282,9 +288,8 @@ The hearing person's words will be shown by a BIM signer avatar, next to the tex
 - **Recorded so far:** `rest`, `spell_in`, `spell_out`, `terima_kasih`, `saya`, `nama`, `ya`,
   `tidak`, and then `awak`, `apa`, `sudah`, `buat_apa`, `apa_khabar`, `makan_tengahari` (posed from
   BIM Sign Bank pictures, right hand; NAMA, APA, SUDAH, BUAT APA, APA KHABAR and MAKAN TENGAHARI
-  with both hands), and the whole alphabet `letter_a` … `letter_z` (see Fingerspelling below).
-  The newer signs: AWAK = index finger pointing
-  at the person in front, a small push; APA = left hand open, fingers up, the right index pointing
+  with both hands), the whole alphabet `letter_a` … `letter_z` (see Fingerspelling below), and
+  `selamat_jalan` (December 2026). The newer signs: APA = left hand open, fingers up, the right index pointing
   at its palm and moving down along it; SUDAH = loose fists at the chest flick down and open, palms
   down, fingers spread; APA KHABAR = flat hands (thumbs up) on the upper chest move down and close
   into thumbs-up fists. BUAT APA and MAKAN TENGAHARI follow videos of signers: BUAT APA = both
@@ -301,8 +306,7 @@ The hearing person's words will be shown by a BIM signer avatar, next to the tex
   jacket instead of through it. `parts_clash()` (in `sign_pose.py`: skin and sleeve triangles of
   a forearm passing through the torso) finds no forearm inside the body on any frame, and the right
   arm comes back down in front of her.
-  SAYA and NAMA were then refined from a description of the signs: SAYA = index-finger fist at the
-  middle of the chest, one small light touch; NAMA = two H hands (index and middle finger straight
+  NAMA was then refined from a description of the sign: NAMA = two H hands (index and middle finger straight
   and together, ring and little finger curled, thumb folded across them) in front of the lower
   chest, palms facing the body and a little down; the left hand stays still, the right hand starts
   9 cm above, taps twice across the middle of the left fingers (a small X; right fingers tilted
@@ -310,6 +314,22 @@ The hearing person's words will be shown by a BIM signer avatar, next to the tex
   `hands_clash()` (in `sign_pose.py`) counts skin triangles of one hand that pass through the
   other: 0 on every NAMA frame. Clips are 560 px; the camera frames the upper
   body from just above the head to just below the resting hands.
+  In December 2026 SAYA and AWAK were made again to match the versions a BIM teacher uses in a
+  lesson video (the same versions the glove learned): SAYA = the letter I handshape (little finger
+  straight up, the other fingers curled into the palm, thumb across them; the fingers are copied
+  from the `letter_i` clip), in the middle of the upper chest just below the collar, the palm
+  turned halfway between the chest and her left, so the viewer sees the side of the hand with the
+  little finger standing up at the front; the hand comes in to about 3 mm from the jacket (measured
+  on the mesh) and holds still; AWAK = an upright fist with the thumb lying on top and
+  pointing forward at the person in front, at mid-chest, one small push forward (about 5 cm). The
+  fist is tipped a little forward (as the teacher's video camera sees it from slightly above), so
+  the top of the thumb shows: aimed straight at the camera it is seen end-on and disappears. The
+  earlier versions (an index touch on the chest; an index pointing at the person) stay in the
+  Blender file as `old:saya` and `old:awak`, and the tries that were wrong (SAYA with the index up,
+  SAYA as a flat hand, AWAK with the fist turned on its side) as `rejected:saya_index`,
+  `rejected:saya_flat` and `rejected:awak_sideways`; none of these are rendered.
+  SELAMAT JALAN (goodbye; BIM Sign Bank) = the open right hand beside the head, palm forward,
+  waving from side to side twice, with a smile (the same motion as the Learn hub's `wave`).
 - **Fingerspelling:** the letters follow fingerspelling charts of the one-handed alphabet, with
   the right hand at the place beside the face where letters are signed (the open hand of
   `spell_in`); every letter clip starts and ends there, and holds its handshape for a quarter of a
@@ -414,10 +434,10 @@ has no room for a sixth tab). Code: `lib/learn/`.
     only guides. The averages (`kSignFingerTargets`) come from the training rows of each sign
     (`tools/export_finger_targets.py`: only the 1.5 s of each recording the model looks at, because
     newer recordings start with the hand on the lap: the held part of a still sign, the window
-    around the movement of a moving sign; 22–60 recordings a sign; rows with a 4095 reading would be
+    around the movement of a moving sign; 30–60 recordings a sign; rows with a 4095 reading would be
     left out, there were none). Most fingers vary less than 80 across recordings; a few vary more
-    (Nama's thumb 91; I's index 113, because I is signed both as a looser and a tighter fist), so
-    those can flicker between in place and not. In Sudah, Assalamualaikum and Insya-Allah the fingers themselves change during
+    (Nama's thumb 91, Saya's index 94, Apa's middle 96), so those can flicker between in place and
+    not. In Sudah, Sihat, Awak, Assalamualaikum and Insya-Allah the fingers themselves change during
     the movement, so their average is only a rough guide.
   - Right: strong vibration, the stars and the word pop up, the phone says the word, +5 XP a star.
     Time up: light vibration, the meter shakes. The hub's card is greyed out with "Connect the
@@ -494,6 +514,167 @@ has no room for a sixth tab). Code: `lib/learn/`.
   with the same tools (`tools/blender/render_signs.py`, then `python tools/make_sign_clips.py
   <id>`, then `flutter clean`) and are never asked in Teka Isyarat.
 
+## Results summary (current version, 14 December 2026)
+
+All numbers here describe the current version: the glove model exported on 13 December 2026 and
+the avatar clips of 14 December 2026. They were measured with the Python pipeline (kept in a
+separate folder, not in this repository) on 14 December 2026. "Measurements" below tells how the
+model got here step by step.
+
+### Glove: signs and recordings
+
+All data comes from **one signer** (the developer) wearing this glove. A recording is 3 s at
+25 Hz (75 rows). Since 10 December 2026 a recording also has 0.5 s before "GO" with the hand still
+on the lap (87 rows), so the rise into the sign is in the data. 516 recordings have 87 rows and
+120 have 75.
+
+| Label | Malay / English | Type | Recordings | Recorded on (2026) | Reference |
+|---|---|---|---|---|---|
+| Saya | Saya / I, me (says "Me") | still | 30 | 13 Dec | BIM teacher's lesson video |
+| Awak | Awak / You | moving | 45 | 13 Dec | BIM teacher's lesson video |
+| Apa | Apa / What | moving | 35 | 13 Dec | BIM Sign Bank |
+| Nama | Nama / Name | moving | 30 | 26 Sep (26), 9 Oct (4) | not cited yet |
+| TerimaKasih | Terima kasih / Thank you | moving | 60 | 26 Sep (30), 10 Dec (30) | not cited yet |
+| Sihat | Sihat / Healthy | moving | 45 | 13 Dec | BIM Sign Bank |
+| Suka | Suka / Like | moving | 45 | 13 Dec | BIM Sign Bank |
+| Sudah | Sudah / Done | moving | 46 | 10 Dec (30), 13 Dec (16) | BIM Sign Bank |
+| Makan | Makan / Eat | still | 30 | 10 Dec | BIM Sign Bank |
+| RotiJala | Roti jala / Roti jala | moving | 45 | 13 Dec | BIM Sign Bank |
+| Badminton | Badminton / Badminton | moving | 30 | 13 Dec | BIM Sign Bank |
+| Islam | Islam / Islam | still | 30 | 10 Oct | not cited yet |
+| Assalamualaikum | Assalamualaikum / Assalamualaikum | moving | 30 | 10 Dec | BIM Sign Bank |
+| Alhamdulillah | Alhamdulillah / Alhamdulillah | moving | 45 | 10 Dec (30), 13 Dec (15) | BIM Sign Bank |
+| InsyaAllah | Insya-Allah / Insya-Allah | moving | 30 | 10 Dec | BIM Sign Bank |
+| Rest | (no sign: silent) | still | 60 | 26 Sep (29), 9 Oct (1), 10 Dec (20), 13 Dec (10) | - |
+| **Total** | | | **636** | | |
+
+Removed over time (their recordings are kept in separate files and not used): A, B, I, Puasa,
+Solat, Zakat, Makan tengahari, Nasi lemak, Bola sepak, and the first versions of Saya and Awak.
+
+### Glove: training windows and model
+
+Each recording gives several 1.5 s windows (38 rows → 40 features), all labelled with the
+recording's sign, so that the model also knows the moments just before and after a sign:
+
+- **moving sign** (14 windows): 5 centred on the movement (shifted −6, −3, 0, +3, +6 rows), 3
+  ending just after the movement's peak (0, 6, 9 rows after it), up to 3 still holding the end
+  position, and 3 where the hand is already going back to rest;
+- **still sign** (6 or 12 windows): the last 1.5 s (the sign held), 5 where the sign has only just
+  arrived after a resting hand (the last 10–30 rows of the sign after a piece of a Rest
+  recording), and, when the recording contains the rise from the lap, 6 more ending 3–25 rows
+  after the hand settled;
+- **Rest**: 1 window per recording.
+
+**7,767 windows** in total. Model: Random Forest (scikit-learn), 50 trees, maximum depth 10,
+balanced class weights, 16 classes (15 signs + Rest), 40 features. It is turned into Dart code
+with m2cgen (`lib/ml/signsuara_model.dart`, 2.6 MB) and runs on the phone with no internet. The
+features it uses most are roll max, index min, pitch max, ring min, little-finger min, and the
+acceleration max and spread.
+
+### Glove: accuracy on recordings the model never saw
+
+Two checks, both with **5-fold cross-validation grouped by recording** (StratifiedGroupKFold:
+all windows of one recording are either in the training part or in the test part, never both):
+
+1. **Windows:** **98.2%** of the 7,767 windows were classified correctly (macro F1
+   0.983). Most common mix-ups (in windows): Sudah → Nama 24, Sihat → Awak 14, Suka → Awak 12, Badminton → Awak 11, Sihat → Suka 10, Awak → Sihat 8.
+2. **Live replay:** each test recording was played, row by row, through the app's live rules
+   (a prediction every 5 rows, confidence ≥ 0.70, the same sign twice in a row, said once) by a
+   model trained without it. This was done for two different random splits, so every recording
+   was tested twice:
+   - one sign between two pieces of rest: **98.1% of 1,152 tries** recognised, only
+     **3 wrong words** in total (Badminton → Awak 2, Sihat → Awak 1); the word came a median **1.24 s**
+     after the hand first moved;
+   - two different signs back to back: both recognised in **95.7% of 2,120 pairs**;
+     21 extra words, all "Awak";
+   - rest only (6.5 minutes): **0 words**.
+
+| Sign | Windows | Precision | Recall | F1 | Live replay: recognised | Live replay: time to the word (median / 90th percentile) |
+|---|---|---|---|---|---|---|
+| Saya | 360 | 98.6% | 99.7% | 0.992 | 96.7% (58 of 60) | 1.16 / 2.42 s |
+| Awak | 626 | 93.7% | 97.4% | 0.955 | 100.0% (90 of 90) | 1.00 / 1.60 s |
+| Apa | 488 | 99.6% | 98.0% | 0.988 | 98.6% (69 of 70) | 0.80 / 1.14 s |
+| Nama | 417 | 94.5% | 99.3% | 0.968 | 96.7% (58 of 60) | 1.04 / 1.70 s * |
+| TerimaKasih | 835 | 99.8% | 99.4% | 0.996 | 100.0% (120 of 120) | 1.62 / 2.37 s * |
+| Sihat | 630 | 97.9% | 96.2% | 0.970 | 97.8% (88 of 90) | 1.48 / 1.92 s |
+| Suka | 629 | 96.1% | 96.8% | 0.964 | 90.0% (81 of 90) | 1.32 / 1.96 s |
+| Sudah | 644 | 99.8% | 95.8% | 0.978 | 97.8% (90 of 92) | 1.28 / 2.16 s |
+| Makan | 360 | 100.0% | 99.7% | 0.999 | 96.7% (58 of 60) | 0.88 / 1.60 s |
+| RotiJala | 630 | 97.8% | 99.5% | 0.987 | 100.0% (90 of 90) | 0.96 / 1.84 s |
+| Badminton | 420 | 100.0% | 96.9% | 0.984 | 100.0% (60 of 60) | 1.60 / 2.16 s |
+| Islam | 198 | 100.0% | 100.0% | 1.000 | 96.7% (58 of 60) | 0.44 / 0.64 s * |
+| Assalamualaikum | 420 | 99.8% | 99.8% | 0.998 | 100.0% (60 of 60) | 2.02 / 2.32 s |
+| Alhamdulillah | 630 | 98.7% | 99.0% | 0.989 | 100.0% (90 of 90) | 1.42 / 1.72 s |
+| InsyaAllah | 420 | 100.0% | 98.3% | 0.992 | 100.0% (60 of 60) | 1.24 / 1.96 s |
+| Rest | 60 | 96.7% | 98.3% | 0.975 | 0 words in 6.5 min of rest | - |
+
+Time to the word = from the hand's first movement (leaving the lap) to the word. \* Recordings
+made before 10 December (all of Nama and Islam, half of Terima kasih) started with the hand
+already near the sign, so their times are shorter than in real use. A missed try is silent: the
+sign was not said, rather than said wrong. Suka misses most (90%).
+
+Also checked: the app gives the same answers as Python (`test/parity_test.dart`, one real window
+per sign: features within 1e-6, probabilities within 1e-9), and all 268 automated tests
+(`flutter test`) pass. Live tests by the developer: every sign recognised with the glove in the
+laptop test and on the phone (13 December 2026). Alhamdulillah and Awak were slow, so 15 more
+tries of each were recorded and the model retrained; the laptop test after that was fast.
+
+### Avatar: sign clips
+
+The hearing person's words are shown by a signing avatar (see "Signer"). The app has **44
+clips** (9.7 MB): 12 word signs, the 26 letters, 3 for moving in and out of fingerspelling and
+the rest pose, and 3 reactions for the Learn games. Word clips start and end in the same rest
+pose, and letters in the same fingerspelling position, so clips play one after another. A
+check of the first and last frames (14 December 2026) found them identical to the pose for all
+clips except two older groups: APA KHABAR, BUAT APA and MAKAN TENGAHARI (edges shifted by 1–2
+pixels, hardly visible) and the letters C–Z (the jacket cuff is turned slightly differently, a
+small visible jump in the sleeve when spelling starts); both are to be re-rendered.
+
+| Clip | Words (Malay / English) | Hands | Length | Face | Reference |
+|---|---|---|---|---|---|
+| `saya` | saya, aku / I, me, my | right | 1.29 s | neutral | BIM teacher's lesson video: the letter I hand on the upper chest |
+| `awak` | awak, kamu, anda, engkau, kau / you | right | 1.21 s | neutral | BIM teacher's lesson video: upright fist, thumb on top, pointing |
+| `nama` | nama / name | both | 1.92 s | neutral | BIM Sign Bank picture + the developer's description |
+| `apa` | apa / what | both | 1.42 s | question | BIM Sign Bank |
+| `terima_kasih` | terima kasih / thank you, thanks | right | 1.25 s | smile | BIM Sign Bank |
+| `sudah` | sudah, dah / already, done | both | 1.42 s | neutral | BIM Sign Bank |
+| `ya` | ya / yes | right | 1.33 s | neutral | BIM Sign Bank |
+| `tidak` | tidak, tak / no, not | right | 1.58 s | neutral | BIM Sign Bank |
+| `apa_khabar` | apa khabar / how are you | both | 1.54 s | question | BIM Sign Bank |
+| `buat_apa` | buat apa / what are you doing, doing what | both | 1.75 s | question | BIM Sign Bank + a video of a signer |
+| `makan_tengahari` | makan tengahari / lunch, have lunch | both | 2.08 s | neutral | BIM Sign Bank + a video of a signer |
+| `selamat_jalan` | selamat jalan / goodbye, good bye, bye | right | 1.63 s | smile | BIM Sign Bank |
+
+- **Letters A–Z** (`letter_a` … `letter_z`): one-handed fingerspelling, 0.58 s each; J (0.92 s)
+  and Z (1.0 s) move. Any word without a clip is fingerspelled.
+- **Other clips:** `rest` (1 frame), `spell_in` / `spell_out` (0.38 s: the hand to and from
+  the place where letters are signed), and `wave`, `cheer`, `try_again` (reactions in Learn).
+- **Dictionary:** `kBimSigns` (`lib/signer/bim_signs.dart`) has 23 meanings. The 11 without a clip
+  yet (assalamualaikum, baik, maaf, tolong, faham, boleh, mana, makan, minum, tandas, sakit) are
+  fingerspelled until a clip is added, and then signed with no code change.
+- **How a clip is made:** the VRoid character (credit in "Signer") is posed in Blender 5.2 with
+  Python helpers (`tools/blender/sign_pose.py`: hand placement by position and direction with the
+  arm worked out by IK, handshapes, a search for the thumb position, and checks for a hand passing
+  through the other hand or an arm through the body). It is rendered at 800 × 800 px with a
+  transparent background, 24 frames a second (`tools/blender/render_signs.py`), and turned into
+  an animated WebP of 560 px, quality 85, with the bottom tenth faded (`tools/make_sign_clips.py`).
+- The glove and the avatar share 6 signs (Saya, Awak, Nama, Apa, Terima kasih, Sudah); the Saya
+  and Awak clips were remade on 14 December 2026 to match the versions the glove learned. Sign
+  Quest (Learn) uses these six: it shows the clip, then the player makes the sign with the glove.
+
+### What these numbers do not show
+
+- **One signer, one glove:** another person's hand bends the sensors differently (see
+  "Limitations and future work").
+- **Few sittings:** most signs were recorded on one or two days. Signs recorded in one sitting
+  passed the replay but were slow or missed in the first live tests (Sudah, Suka, Sihat,
+  Roti jala, Alhamdulillah, Awak) until a few more tries were added. A test set recorded on a different
+  day is still to do.
+- **Not yet checked by a fluent BIM signer:** both the glove signs and the avatar clips follow
+  the cited references (and the teacher's video for Saya and Awak), but none has been checked by
+  a Deaf or fluent BIM signer yet. Islam, Nama and Terima kasih (glove) have no cited source in
+  the reference list yet.
+
 ## Measurements
 
 - **Python ↔ Dart parity**: for one real window per sign, the Dart features match Python within
@@ -551,6 +732,38 @@ has no room for a sixth tab). Code: `lib/learn/`.
     retraining with old and new, I as signed now is recognised 100%, 0.7 s after the hand left the
     lap (the older style 91%), with B, Saya, Makan and Terima kasih unchanged. A sign recorded in
     one sitting can pass every replay and still fail live: record on more than one day.
+  - **Six new signs, a new Saya and Awak, and B and I removed** (13 December 2026; 11 → 15 signs, plus Rest).
+    New: Awak, Apa, Sihat, Suka, Badminton and Roti jala, recorded from the lap in two sittings.
+    Nasi lemak and Bola sepak were recorded first, then replaced by easier signs (Bola sepak was
+    often taken for Nama). Laksa was dropped before recording: to the glove it is Apa in reverse
+    (the same pointing hand going up instead of down, and the glove cannot see direction). Findings:
+    - The first Awak (an index pointing at the other person) and Apa clashed: where a finger points
+      is the compass heading, which is not used, so the two differed only in how the hand was
+      tilted, and that changed between sittings (21 wrong words between them). Saya and Awak were
+      replaced by the versions a BIM teacher uses: Saya = the little finger up (the I
+      handshape) at the upper chest, held; Awak = an upright fist with the thumb on top pointing at the person, one
+      small push. The new Saya is a loose hand that looked like B and I to the glove (recognised in 10 of 15 tries), so B and I were
+      removed: Saya matters more in conversation.
+    - The new Saya rises from the lap with almost no finger change, only the hand turning upright,
+      so the "rise" windows (which look for the fingers changing) were missing. Training now also
+      accepts a turn of more than 30° of the hand as the rise: Saya 85% → 95%, 1.20 s → 1.08 s
+      after the hand left the lap.
+    - The live test found what the replay did not: Sudah (all recorded on one day, 10 December)
+      was never recognised once the new fist signs were added; Roti jala and then Suka and Sihat
+      were missed live too. Each time, 15 new natural tries were checked against the model first
+      (Sudah 0 of 9, Roti jala 5 of 15, Sihat 4 of 15) and then added to training.
+    - Result on recordings the model had not seen: every sign 95–100% (Suka's first-day tries
+      88%), nothing said while resting, and 20 wrong words in 2,046 back-to-back pairs, almost all
+      "Awak" around Sihat (Sihat ends in a thumbs-up, which to the glove is nearly Awak's fist with
+      the thumb out; the movement tells them apart). Checked live on the glove: all 15 signs
+      recognised. The model as Dart code is now 2.6 MB (1.3 MB before).
+    - On the phone, Alhamdulillah (all 30 tries from one day, 10 December) was then slow and
+      sometimes missed: today's hand was a little more open. The model recognised 9 of 15 new tries,
+      1.8 s after the hand left the lap. With them in training: 100%, 1.5 s (Terima kasih, which
+      starts with the same flat hand, became about 0.2 s slower). Awak came late live (0.9 s after
+      the push): it is held so upright that the motion sensor's roll angle jumps between very
+      different values for the same sign, so each value had few examples. With 15 new tries:
+      today's Awak 2.4 s → 1.0 s after the hand left the lap, at the end of the push. Both checked live: fast.
 - **BLE does not disturb the flex readings**: glove lying still, phone connected with
   notifications on vs not connected: largest average shift 1.0 ADC count, same jitter
   (2–4 counts), 25 rows/s kept (`firmware/check_flex_noise.py`).
@@ -774,6 +987,8 @@ For Learn mode (both optional; the sign is recognised without them):
 
 - **Single user**: the model is trained on one person's recordings. Supporting other users would
   need recordings from more people and/or a per-user calibration step.
+- The glove cannot see where a finger points (the compass heading is not used) or which way a
+  movement goes, so signs that differ only in that cannot be told apart (see "Measurements").
 - Google sign-in needs internet (the rest of the app works without an account).
 - Speech-to-text normally needs internet; the Malay voice depends on the phone's TTS engine.
 - Custom gestures are compared with the built-in signs, not with each other, so keep them

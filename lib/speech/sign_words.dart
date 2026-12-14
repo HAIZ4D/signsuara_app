@@ -26,9 +26,13 @@ class SignWords {
 /// Label -> words. THE one place to add a word after training a new gesture (see README.md).
 /// Rest is not here: it is never announced, so never spoken.
 const kSignWords = <String, SignWords>{
-  'B': SignWords('B', 'B'),
-  'I': SignWords('I', 'I'),
   'Saya': SignWords('Saya', 'I / Me', englishSpoken: 'Me'),
+  'Awak': SignWords('Awak', 'You'),
+  'Apa': SignWords('Apa', 'What'),
+  'Sihat': SignWords('Sihat', 'Healthy'),
+  'Suka': SignWords('Suka', 'Like'),
+  'Badminton': SignWords('Badminton', 'Badminton'),
+  'RotiJala': SignWords('Roti jala', 'Roti jala'),
   'Nama': SignWords('Nama', 'Name'),
   'TerimaKasih': SignWords('Terima kasih', 'Thank you'),
   'Makan': SignWords('Makan', 'Eat'),
